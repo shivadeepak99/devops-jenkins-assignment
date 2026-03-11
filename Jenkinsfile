@@ -1,22 +1,38 @@
 pipeline {
     agent any
+
+    environment {
+        DOCKERHUB_CREDENTIALS = credentials('dockerhub-creds')
+        IMAGE_NAME = 'shivadeepak/2023bcd0048_48'
+    }
+
     stages {
-        stage('Build') {
+
+        stage('Checkout') {
             steps {
-                script {
-                    sh 'docker build -t lab-container-ci-cd .'
-                }
+                checkout scm
             }
         }
-        stage('Test') {
+
+        stage('Build Docker Image') {
             steps {
-                echo 'No tests defined'
+                sh 'docker build -t $IMAGE_NAME .'
             }
         }
-        stage('Deploy') {
+
+        stage('Login to Docker Hub') {
             steps {
-                echo 'Deploy stage - custom script'
+                sh '''
+                echo $DOCKERHUB_CREDENTIALS_PSW | docker login -u shivadeepak --password-stdin
+                '''
             }
         }
+
+        stage('Push Image') {
+            steps {
+                sh 'docker push $IMAGE_NAME'
+            }
+        }
+
     }
 }
